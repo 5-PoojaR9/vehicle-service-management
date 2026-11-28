@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Completed Service Records</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
+</head>
+<body>
+<div class="container mt-5">
+<div th:if="${success}" class="alert alert-success" role="alert">
+    <span th:text="${success}"></span>
+</div>
+
+    <h2 class="mb-4">Completed Service Records</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Vehicle</th>
+            <th>Customer</th>
+            <th>Service Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="record : ${records}">
+            <td th:text="${record.id}"></td>
+            <td th:text="${record.vehicle.registrationNumber}"></td>
+            <td th:text="${record.vehicle.customer.name}"></td>
+            <td th:text="${record.serviceDate}"></td>
+            <td th:text="${record.status}"></td>
+            <td>
+                <a th:href="@{'/admin/invoice/' + ${record.id}}" class="btn btn-success btn-sm">Invoice</a>
+                <a th:href="@{'/admin/payment/' + ${record.id}}" class="btn btn-warning btn-sm">Process Payment</a>
+                <a th:href="@{'/admin/dispatch/' + ${record.id}}" class="btn btn-primary btn-sm">Dispatch</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <a href="/admin/dashboard" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>
+</body>
+</html>

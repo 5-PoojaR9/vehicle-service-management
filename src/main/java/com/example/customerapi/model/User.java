@@ -1,0 +1,38 @@
+package com.example.customerapi.model;
+
+import jakarta.persistence.*;
+
+@Entity
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+   
+    private String username;
+    private String password;
+    private String email;
+    private String role;  // "ADMIN" or "ADVISOR"
+    
+
+@Version
+private int version;
+
+
+    // Getters and Setters
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+    
+    public String getemail() { return email; }
+    public void setemail(String email) { this.email = email; }
+}
+

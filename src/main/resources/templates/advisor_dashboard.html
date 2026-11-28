@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Advisor Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
+	<link rel="manifest" href="/site.webmanifest">
+    <style>
+        body {
+            background-image: url('https://images.unsplash.com/photo-1647200527435-cc6b0e91e120?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+
+        .dashboard-card {
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .header {
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 15px 15px;
+            text-align: center;
+        }
+        h2 {
+            color: white;
+        }
+        h3 {
+            color: #343a40;
+            text-align: center;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .btn-primary {
+            background-color: #0d6efd;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .alert-success {
+            border-radius: 10px;
+        }
+
+        .table th, .table td {
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+        <h2>Advisor Dashboard</h2>
+        <p>Welcome, Advisor! Manage everything from here.</p>
+        <div style="position: absolute; top: 20px; right: 30px;">
+    <button class="btn btn-danger btn-sm" onclick="confirmLogout()">Logout</button>
+    </div>
+    </div>
+<div class="container py-5">
+    <div class="dashboard-card card p-4">
+        <h3 class="mb-4">Scheduled Service Records</h3>
+
+        <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Vehicle</th>
+                <th>Customer</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="record : ${records}">
+                <td th:text="${record.id}"></td>
+                <td th:text="${record.serviceDate}"></td>
+                <td th:text="${record.vehicle.make} + ' ' + ${record.vehicle.model}"></td>
+                <td th:text="${record.vehicle.customer.name}"></td>
+                <td>
+                    <a th:href="@{/advisor/additems/{id}(id=${record.id})}" class="btn btn-primary btn-sm" style="background-color:rgba(0,0,0,1)">Add Items</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    function confirmLogout() {
+        if (confirm("Are you sure you want to logout?")) {
+            window.location.href = "/logout"; // Spring Security logout endpoint
+        }
+    }
+</script>
+</body>
+</html>

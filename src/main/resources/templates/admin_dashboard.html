@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard - Prime Auto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+	<link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
+	<link rel="manifest" href="/site.webmanifest">
+    <style>
+          body {
+            background-image: url('https://images.unsplash.com/photo-1520587210458-bd3bee813b97?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 15px 15px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-weight: 600;
+        }
+        
+        .bg-black-1 { background-color: #333333; }
+        .bg-black-2 { background-color: #444444; }
+        .bg-black-3 { background-color: #555555; }
+        .bg-black-4 { background-color: #666666; }
+        .bg-black-5 { background-color: #777777; }
+   
+        
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Admin Dashboard</h2>
+        <p>Welcome, Admin! Manage everything from here.</p>
+        <div style="position: absolute; top: 20px; right: 30px;">
+    <button class="btn btn-danger btn-sm" onclick="confirmLogout()">Logout</button>
+    </div>
+    </div>
+
+   <div class="container mt-4">
+        <div class="row g-4"> 
+            <div class="col-md-4">
+                <div class="card text-black bg-black-1 p-3">
+                    <h5 class="card-title">List Of Vehicles</h5>
+                    <a href="/admin/servicerecord" class="btn btn-light btn-sm">List</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-black bg-black-2 p-3">
+                    <h5 class="card-title">Schedule Servicing</h5>
+                    <a href="/admin/schedule" class="btn btn-light btn-sm">Schedule Now</a>
+                </div>
+            </div>
+           
+            <div class="col-md-4">
+                <div class="card text-black bg-black-4 p-3">
+                    <h5 class="card-title">Update Records</h5>
+                    <a href="/admin/updaterecord" class="btn btn-light btn-sm">Update</a>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+    <div class="card text-black bg-black-5 p-3">
+        <h5 class="card-title">Completed Services</h5>
+        <a href="/admin/completed" class="btn btn-light btn-sm">View Completed</a>
+    </div>
+</div>
+            
+        </div>
+    </div>
+    <script>
+    function confirmLogout() {
+        if (confirm("Are you sure you want to logout?")) {
+            window.location.href = "/logout"; // Spring Security logout endpoint
+        }
+    }
+</script>
+    
+</body>
+</html>

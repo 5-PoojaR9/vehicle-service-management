@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Invoices')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('advisor', 'invoices')}"></aside>
+
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Invoices', 'Finished services and their PDF invoices')}"></header>
+
+    <div class="app-content">
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="bi bi-receipt"></i>Completed services
+                    <span class="count-chip" th:text="${#lists.size(completedRecords)}">0</span></h2>
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" placeholder="Search invoices..." data-filter-table="#invoiceTable"/>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern" id="invoiceTable">
+                    <thead>
+                    <tr><th>Invoice</th><th>Service date</th><th>Vehicle</th><th>Customer</th><th class="text-end">Total</th><th>Status</th><th class="text-end">Download</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${completedRecords}">
+                        <td class="cell-id" th:text="'INV-' + ${#numbers.formatInteger(record.id, 6)}">INV-000001</td>
+                        <td th:text="${record.serviceDate != null} ? ${#temporals.format(record.serviceDate, 'dd MMM yyyy')} : '-'"></td>
+                        <td>
+                            <div class="cell-strong" th:text="${record.vehicle?.make} + ' ' + ${record.vehicle?.model}"></div>
+                            <span class="reg-plate" th:text="${record.vehicle?.registrationNumber}"></span>
+                        </td>
+                        <td th:text="${record.vehicle?.customer?.name}"></td>
+                        <td class="text-end cell-strong" th:text="'INR ' + ${#numbers.formatDecimal(record.grandTotal, 1, 'COMMA', 2, 'POINT')}"></td>
+                        <td><span th:replace="~{fragments/layout :: status(${record.status})}"></span></td>
+                        <td class="text-end">
+                            <a th:href="@{/advisor/invoice/{id}(id=${record.id})}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-file-earmark-arrow-down me-1"></i>Invoice</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(completedRecords)}">
+                        <td colspan="7" class="empty-state"><i class="bi bi-inbox"></i>No completed services yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:replace="~{fragments/layout :: tableFilter}"></script>
+</body>
+</html>

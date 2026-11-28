@@ -1,92 +1,46 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Prime Auto - Home</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
- 
-	
-	<link rel="icon" type="image/x-icon" href="assest/favicon.ico"/>
-	<link rel="manifest" href="/site.webmanifest">
-	   
-    <style>
-            body {
-            background-image: url('https://images.unsplash.com/photo-1603811478970-acb6e0916890?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-            background-size: cover;
-            background-position: center;
-            height: 100vh;
-        }
- 
-        .hero {
-            height: 90vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-          
-        }
- 
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: bold;
-             color:white;
-        }
-        
- 
-        .hero p {
-            font-size: 1.3rem;
-             color:white;
-        }
- 
-        .navbar {
-            background-color: rgba(0, 0, 0, 0.7);
-        }
- 
-        .nav-link {
-            color: #fff !important;
-        }
- 
-        .btn-custom {
-            background-color:rgba(0,0,0,1);
-            color: white;
-            padding: 10px 30px;
-            border-radius: 30px;
-            font-size: 1.1rem;
-            border: none;
-        }
- 
-        .btn-custom:hover {
-            background-color: #218838;
-        }
-    </style>
-</head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark">
-        <div class="container">
-        
-            <a class="navbar-brand d-flex align items-center" href="#">
-            <img src="assest/favicon.ico" style="width: 65px; height: 30px; padding-left: 20px; padding-right: 15px;">
-              Prime Auto</a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/login}">Login</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/register}">Register</a>
-                    </li>
-                </ul>
+<nav class="public-nav">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a class="brand" th:href="@{/index}">
+            <span class="brand-mark"><i class="bi bi-car-front-fill"></i></span>
+            <span>Prime Auto</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a class="nav-link px-3" th:href="@{/register}">Register</a>
+            <a class="btn btn-light btn-sm px-3" th:href="@{/login}">Login</a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container py-5">
+        <span class="hero-eyebrow"><i class="bi bi-geo-alt-fill"></i>Trusted vehicle servicing in Bangalore</span>
+        <h1>Service that keeps<br/>you <span>moving.</span></h1>
+        <p class="lead">Book, track and complete vehicle servicing in one place, from the first booking
+            to the final invoice and dispatch.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <a th:href="@{/login}" class="btn btn-accent btn-lg px-4">Get Started <i class="bi bi-arrow-right ms-1"></i></a>
+            <a th:href="@{/register}" class="btn btn-outline-light btn-lg px-4">Create an account</a>
+        </div>
+
+        <div class="hero-features">
+            <div class="hero-feature">
+                <i class="bi bi-calendar-check"></i>
+                <div><b>Easy scheduling</b><small>Book a slot in seconds</small></div>
+            </div>
+            <div class="hero-feature">
+                <i class="bi bi-tools"></i>
+                <div><b>Expert advisors</b><small>Every job tracked</small></div>
+            </div>
+            <div class="hero-feature">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <div><b>Instant invoices</b><small>Clean PDF downloads</small></div>
             </div>
         </div>
-    </nav>
- 
-    <!-- Hero Section -->
-    <div class="hero container">
-        <h1>Welcome to Prime Auto</h1>
-        <p>Your trusted vehicle servicing partner in Bangalore</p>
-        <a href="/login" class="btn btn-custom mt-3" >Get Started</a>
     </div>
+</section>
 </body>
 </html>

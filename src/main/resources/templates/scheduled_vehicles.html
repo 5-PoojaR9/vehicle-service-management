@@ -1,50 +1,49 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Vehicles - Prime Auto</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
-	<link rel="manifest" href="/site.webmanifest">
-    <style>
-    body {
-            background-image: url('https://images.unsplash.com/photo-1520587210458-bd3bee813b97?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
-            background-size: cover;
-            background-position: center;
-            height: 100vh;
-        }
-    </style>
-</head>
-<body>
-    <div class="container mt-5">
-        <h2 class="mb-4 text-center" style="color: white;">List of Vehicles</h2>
-        <a href="/admin/dashboard" class="btn btn-secondary mt-3" style="margin-bottom: 20px">Back to Dashboard</a>
-      <table class="table table-striped">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Service Date</th>
-            <th>Status</th>
-            <th>Make</th>
-            <th>Model</th>
-            <th>Registration No.</th>
-            <th>Customer Name</th>
-            <th>Customer Email</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr th:each="record : ${records}">
-            <td th:text="${record.id}"></td>
-            <td th:text="${record.serviceDate}"></td>
-            <td th:text="${record.status}"></td>
-            <td th:text="${record.vehicle?.make}"></td>
-            <td th:text="${record.vehicle?.model}"></td>
-            <td th:text="${record.vehicle?.registrationNumber}"></td>
-            <td th:text="${record.vehicle?.customer?.name}"></td>
-            <td th:text="${record.vehicle?.customer?.email}"></td>
-        </tr>
-    </tbody>
-</table>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Service Records')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('admin', 'records')}"></aside>
+
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Service Records', 'Every service booked at the workshop')}"></header>
+
+    <div class="app-content">
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="bi bi-card-list"></i>All records
+                    <span class="count-chip" th:text="${#lists.size(records)}">0</span></h2>
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" class="form-control" placeholder="Search records..." data-filter-table="#recordTable"/>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern" id="recordTable">
+                    <thead>
+                    <tr><th>#</th><th>Service date</th><th>Status</th><th>Vehicle</th><th>Reg. No</th><th>Customer</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${records}">
+                        <td class="cell-id" th:text="${record.id}"></td>
+                        <td th:text="${record.serviceDate != null} ? ${#temporals.format(record.serviceDate, 'dd MMM yyyy')} : '-'"></td>
+                        <td><span th:replace="~{fragments/layout :: status(${record.status})}"></span></td>
+                        <td class="cell-strong" th:text="${record.vehicle?.make} + ' ' + ${record.vehicle?.model}"></td>
+                        <td><span class="reg-plate" th:text="${record.vehicle?.registrationNumber}"></span></td>
+                        <td>
+                            <div th:text="${record.vehicle?.customer?.name}"></div>
+                            <div class="cell-sub" th:text="${record.vehicle?.customer?.email}"></div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="6" class="empty-state"><i class="bi bi-inbox"></i>No service records yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:replace="~{fragments/layout :: tableFilter}"></script>
 </body>
 </html>

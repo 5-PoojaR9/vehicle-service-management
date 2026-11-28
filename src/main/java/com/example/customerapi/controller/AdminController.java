@@ -76,6 +76,7 @@ public class AdminController {
     @GetMapping("/schedule")
     public String showVehicleList(Model model) {
         model.addAttribute("vehicles", vehicleService.getAllVehicles());
+        model.addAttribute("latestRecords", serviceRecordService.getLatestRecordPerVehicle());
         return "scheduled_vehicle_list";
     }
 

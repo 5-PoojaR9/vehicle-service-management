@@ -1,34 +1,50 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Update Records</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
-    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
-	<link rel="manifest" href="/site.webmanifest">
-</head>
-<body>
-<div class="container mt-4">
-    <h2>Update Service Records</h2>
-    <a href="/admin/dashboard" class="btn btn-secondary mt-3" style="margin-bottom: 20px">Back to Dashboard</a>
-    <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
-<p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
-    <table class="table table-bordered">
-        <thead>
-        <tr>
-            <th>ID</th><th>Date</th><th>Status</th><th>Action</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="record : ${records}">
-            <td th:text="${record.id}"></td>
-            <td th:text="${record.serviceDate}"></td>
-            <td th:text="${record.status}"></td>
-            <td>
-                <a th:href="@{/admin/updaterecord/{id}(id=${record.id})}" class="btn btn-primary btn-sm">Update</a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-</div>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Update Records')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('admin', 'update')}"></aside>
+
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Update Records', 'Change the date or status of a booked service')}"></header>
+
+    <div class="app-content">
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="bi bi-pencil-square"></i>Service records
+                    <span class="count-chip" th:text="${#lists.size(records)}">0</span></h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                    <tr><th>#</th><th>Service date</th><th>Vehicle</th><th>Status</th><th class="text-end">Action</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${records}"
+                        th:with="editable=${record.status == 'Scheduled' or record.status == 'In Progress'}">
+                        <td class="cell-id" th:text="${record.id}"></td>
+                        <td th:text="${record.serviceDate != null} ? ${#temporals.format(record.serviceDate, 'dd MMM yyyy')} : '-'"></td>
+                        <td>
+                            <div class="cell-strong" th:text="${record.vehicle?.make} + ' ' + ${record.vehicle?.model}"></div>
+                            <span class="reg-plate" th:text="${record.vehicle?.registrationNumber}"></span>
+                        </td>
+                        <td><span th:replace="~{fragments/layout :: status(${record.status})}"></span></td>
+                        <td class="text-end">
+                            <a th:if="${editable}" th:href="@{/admin/updaterecord/{id}(id=${record.id})}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-pencil me-1"></i>Update</a>
+                            <span th:unless="${editable}" class="text-muted small"><i class="bi bi-lock me-1"></i>Locked</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="5" class="empty-state"><i class="bi bi-inbox"></i>No service records yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

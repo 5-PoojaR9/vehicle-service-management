@@ -1,41 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Edit Service Record</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
-    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
-    <link rel="manifest" href="/site.webmanifest">
-</head>
-<body class="container mt-4">
-    <h2>Edit Service Record</h2>
-    <form th:action="@{/admin/updaterecord}" th:object="${record}" method="post">
-        <input type="hidden" th:field="*{id}" />
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Service Record')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('admin', 'update')}"></aside>
 
-        <div class="mb-3">
-            <label>Service Date</label>
-            <input type="date" th:field="*{serviceDate}" class="form-control" required />
-        </div>
-        <div class="mb-3">
-            <label>Status</label>
-            <select th:field="*{status}" class="form-control">
-                <option value="Scheduled">Scheduled</option>
-                <option value="In Progress">In Progress</option>
-            </select>
-            <small class="text-muted">To complete a service, the advisor adds the items used on the advisor page.</small>
-        </div>
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Edit Service Record', null)}"></header>
 
-        <div class="mb-3">
-            <label>Vehicle</label>
-            <input type="text" th:value="${record.vehicle?.make} + ' ' + ${record.vehicle?.model} + ' (' + ${record.vehicle?.registrationNumber} + ')'"
-                   class="form-control" readonly />
-        </div>
-        <div class="mb-3">
-            <label>Customer</label>
-            <input type="text" th:value="${record.vehicle?.customer?.name ?: 'N/A'}" class="form-control" readonly />
-        </div>
+    <div class="app-content">
+        <div class="panel" style="max-width: 640px;">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="bi bi-pencil-square"></i><span th:text="'Record #' + ${record.id}">Record</span></h2>
+                <span th:replace="~{fragments/layout :: status(${record.status})}"></span>
+            </div>
+            <form th:action="@{/admin/updaterecord}" th:object="${record}" method="post" class="panel-body">
+                <input type="hidden" th:field="*{id}"/>
 
-        <button type="submit" class="btn btn-success">Update</button>
-        <a href="/admin/updaterecord" class="btn btn-secondary">Cancel</a>
-    </form>
+                <div class="detail-list mb-4 p-3 rounded-3" style="background: #f7f8fc;">
+                    <div><div class="k">Vehicle</div>
+                        <div class="v" th:text="${record.vehicle?.make} + ' ' + ${record.vehicle?.model}">Car</div>
+                        <span class="reg-plate mt-1" th:text="${record.vehicle?.registrationNumber}">REG</span></div>
+                    <div><div class="k">Customer</div><div class="v" th:text="${record.vehicle?.customer?.name ?: 'N/A'}">Name</div></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="serviceDate">Service date</label>
+                        <input type="date" th:field="*{serviceDate}" class="form-control" required/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="status">Status</label>
+                        <select th:field="*{status}" class="form-select">
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="In Progress">In Progress</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="cell-sub mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>To complete a service, the advisor adds the items used on the advisor page.</p>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Update</button>
+                    <a th:href="@{/admin/updaterecord}" class="btn btn-light">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

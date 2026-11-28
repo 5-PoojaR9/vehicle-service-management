@@ -1,5 +1,6 @@
 package com.example.customerapi.controller;
 
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,10 +16,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.customerapi.model.ServiceRecord;
+import com.example.customerapi.service.InvoicePdfService;
 import com.example.customerapi.service.ServiceItemService;
 import com.example.customerapi.service.ServiceRecordService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 @RequestMapping("/advisor")
@@ -30,13 +33,25 @@ public class ServiceAdvisorController {
     @Autowired
     private ServiceItemService itemService;
 
+    @Autowired
+    private InvoicePdfService invoicePdfService;
+
+    /** My Jobs: services waiting for the advisor to work on. */
     @GetMapping("/dashboard")
     public String viewScheduledRecords(Model model) {
         model.addAttribute("records", serviceRecordService.getRecordsByStatus(
                 ServiceRecord.SCHEDULED, ServiceRecord.IN_PROGRESS));
+        model.addAttribute("completedCount", serviceRecordService.getRecordsByStatus(
+                ServiceRecord.COMPLETED, ServiceRecord.PAID, ServiceRecord.DISPATCHED).size());
+        return "advisor_dashboard";
+    }
+
+    /** Invoices: finished services, each with a PDF invoice to download. */
+    @GetMapping("/invoices")
+    public String viewInvoices(Model model) {
         model.addAttribute("completedRecords", serviceRecordService.getRecordsByStatus(
                 ServiceRecord.COMPLETED, ServiceRecord.PAID, ServiceRecord.DISPATCHED));
-        return "advisor_dashboard";
+        return "advisor_invoices";
     }
 
     @GetMapping("/additems/{id}")
@@ -51,15 +66,17 @@ public class ServiceAdvisorController {
         return "add_items";
     }
 
+    /** Downloads the invoice as a PDF file. */
     @GetMapping("/invoice/{recordId}")
-    public String printInvoice(@PathVariable int recordId, Model model, RedirectAttributes redirectAttributes) {
+    public String downloadInvoice(@PathVariable int recordId, HttpServletResponse response,
+                                  RedirectAttributes redirectAttributes) throws IOException {
         ServiceRecord record = serviceRecordService.getRecordById(recordId);
         if (record == null || ServiceRecordService.isOpen(record.getStatus())) {
             redirectAttributes.addFlashAttribute("error", "Invoice available only for completed records.");
-            return "redirect:/advisor/dashboard";
+            return "redirect:/advisor/invoices";
         }
-        model.addAttribute("record", record);
-        return "invoice";
+        invoicePdfService.sendAsDownload(record, response);
+        return null; // response already written
     }
 
     @PostMapping("/complete")

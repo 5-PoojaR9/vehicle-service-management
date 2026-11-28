@@ -1,40 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Schedule Service</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
-    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
-    <link rel="manifest" href="/site.webmanifest">
-</head>
-<body>
-<div class="container mt-4">
-    <h2>Schedule Service for Vehicle</h2>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Schedule Service')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('admin', 'schedule')}"></aside>
 
-    <form th:action="@{/admin/schedule}" method="post">
-        <input type="hidden" name="vehicleId" th:value="${vehicle.id}" />
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Schedule Service', 'Pick a date for this vehicle')}"></header>
 
-        <div class="mb-3">
-            <label>Make:</label>
-            <input type="text" class="form-control" th:value="${vehicle.make}" readonly/>
+    <div class="app-content">
+        <div class="panel" style="max-width: 640px;">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="bi bi-calendar-plus"></i>New booking</h2>
+            </div>
+            <form th:action="@{/admin/schedule}" method="post" class="panel-body">
+                <input type="hidden" name="vehicleId" th:value="${vehicle.id}"/>
+
+                <div class="detail-list mb-4 p-3 rounded-3" style="background: #f7f8fc;">
+                    <div><div class="k">Vehicle</div><div class="v" th:text="${vehicle.make} + ' ' + ${vehicle.model}">Car</div></div>
+                    <div><div class="k">Registration</div><span class="reg-plate mt-1" th:text="${vehicle.registrationNumber}">REG</span></div>
+                    <div th:if="${vehicle.customer != null}"><div class="k">Owner</div><div class="v" th:text="${vehicle.customer.name}">Name</div></div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label" for="serviceDate">Service date</label>
+                        <input type="date" class="form-control" id="serviceDate" name="serviceDate" required/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="status">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="In Progress">In Progress</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Schedule</button>
+                    <a th:href="@{/admin/schedule}" class="btn btn-light">Back</a>
+                </div>
+            </form>
         </div>
-        <div class="mb-3">
-            <label>Model:</label>
-            <input type="text" class="form-control" th:value="${vehicle.model}" readonly/>
-        </div>
-        <div class="mb-3">
-            <label>Service Date:</label>
-            <input type="date" class="form-control" name="serviceDate" required/>
-        </div>
-        <div class="mb-3">
-            <label>Status:</label>
-            <select class="form-control" name="status">
-                <option value="Scheduled">Scheduled</option>
-                <option value="In Progress">In Progress</option>
-            </select>
-        </div>
-        <button type="submit" class="btn btn-success">Schedule</button>
-        <a href="/admin/schedule" class="btn btn-secondary">Back</a>
-    </form>
-</div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>

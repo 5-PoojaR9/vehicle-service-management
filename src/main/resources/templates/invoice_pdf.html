@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!-- Rendered to PDF by InvoicePdfService. Must stay well-formed XHTML (close every tag, no &nbsp;). -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Invoice ' + ${invoiceNumber}">Invoice</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10pt;
+            color: #1f2937;
+        }
+        .page { padding: 0 0 30mm 0; }
+
+        /* Header band */
+        .header {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            padding: 14mm 16mm 10mm 16mm;
+        }
+        .header table { width: 100%; border-collapse: collapse; }
+        .brand { font-size: 18pt; font-weight: bold; letter-spacing: 0.5pt; }
+        .brand-sub { font-size: 9pt; color: #c7d2fe; margin-top: 2mm; }
+        .doc-title {
+            text-align: right;
+            font-size: 26pt;
+            font-weight: bold;
+            letter-spacing: 3pt;
+        }
+        .doc-number { text-align: right; font-size: 10pt; color: #c7d2fe; margin-top: 1mm; }
+        .accent { height: 2mm; background-color: #f59e0b; }
+
+        .content { padding: 10mm 16mm 0 16mm; }
+
+        /* Meta boxes */
+        .meta { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 9mm; }
+        .meta td { vertical-align: top; width: 33.33%; padding-right: 6mm; }
+        .meta td.last { padding-right: 0; }
+        .label {
+            font-size: 7.5pt;
+            font-weight: bold;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1pt;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1.5mm;
+            margin-bottom: 2mm;
+        }
+        .strong { font-weight: bold; font-size: 11pt; color: #111827; }
+        .muted { color: #6b7280; }
+        .line { margin-top: 1mm; }
+
+        .status {
+            display: inline-block;
+            padding: 1mm 3mm;
+            border-radius: 3mm;
+            font-size: 8pt;
+            font-weight: bold;
+            color: #065f46;
+            background-color: #d1fae5;
+        }
+
+        /* Items */
+        table.items { width: 100%; border-collapse: collapse; }
+        table.items th {
+            background-color: #f3f4f6;
+            color: #374151;
+            font-size: 8pt;
+            text-transform: uppercase;
+            letter-spacing: 0.8pt;
+            text-align: left;
+            padding: 3mm;
+            border-bottom: 2px solid #1e3a8a;
+        }
+        table.items td {
+            padding: 3mm;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        table.items tr.alt td { background-color: #fafafa; }
+        .num, table.items th.num { text-align: right; }
+        .center, table.items th.center { text-align: center; }
+        .idx { color: #9ca3af; width: 8mm; }
+
+        /* Totals */
+        .totals { width: 75mm; margin-left: auto; margin-top: 6mm; border-collapse: collapse; }
+        .totals td { padding: 2mm 3mm; }
+        .totals .grand td {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 12pt;
+            padding: 3.5mm 3mm;
+        }
+
+        .note {
+            margin-top: 12mm;
+            padding: 4mm 5mm;
+            border-left: 3px solid #f59e0b;
+            background-color: #fffbeb;
+            font-size: 9pt;
+            color: #78350f;
+        }
+
+        /* Footer pinned to the bottom of each page */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6mm 16mm;
+            border-top: 1px solid #e5e7eb;
+            font-size: 8pt;
+            color: #9ca3af;
+        }
+        .footer table { width: 100%; border-collapse: collapse; }
+    </style>
+</head>
+<body>
+<div class="footer">
+    <table>
+        <tr>
+            <td>Thank you for choosing Vehicle Service Management.</td>
+            <td style="text-align: right;" th:text="${invoiceNumber} + ' | Generated ' + ${#temporals.format(issuedOn, 'dd MMM yyyy')}">INV</td>
+        </tr>
+    </table>
+</div>
+
+<div class="page">
+    <div class="header">
+        <table>
+            <tr>
+                <td>
+                    <div class="brand">Vehicle Service Management</div>
+                    <div class="brand-sub">Professional Vehicle Care &amp; Maintenance</div>
+                </td>
+                <td>
+                    <div class="doc-title">INVOICE</div>
+                    <div class="doc-number" th:text="${invoiceNumber}">INV-000001</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="accent"></div>
+
+    <div class="content">
+        <table class="meta">
+            <tr>
+                <td>
+                    <div class="label">Billed To</div>
+                    <div class="strong" th:text="${record.vehicle?.customer?.name} ?: 'Walk-in Customer'">Customer</div>
+                    <div class="line muted" th:if="${record.vehicle?.customer?.email}" th:text="${record.vehicle.customer.email}">email</div>
+                </td>
+                <td>
+                    <div class="label">Vehicle</div>
+                    <div class="strong" th:text="${record.vehicle?.registrationNumber} ?: '-'">REG</div>
+                    <div class="line muted"
+                         th:text="${(record.vehicle?.make ?: '') + ' ' + (record.vehicle?.model ?: '')}">Make Model</div>
+                </td>
+                <td class="last">
+                    <div class="label">Invoice Details</div>
+                    <div class="line"><span class="muted">Service date: </span>
+                        <span th:text="${record.serviceDate != null} ? ${#temporals.format(record.serviceDate, 'dd MMM yyyy')} : '-'">date</span></div>
+                    <div class="line"><span class="muted">Issued on: </span>
+                        <span th:text="${#temporals.format(issuedOn, 'dd MMM yyyy')}">date</span></div>
+                    <div class="line" style="margin-top: 2mm;"><span class="status" th:text="${record.status}">Completed</span></div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="items">
+            <thead>
+                <tr>
+                    <th class="idx">#</th>
+                    <th>Service / Part</th>
+                    <th class="num">Unit Price (INR)</th>
+                    <th class="center">Qty</th>
+                    <th class="num">Amount (INR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="sri, stat : ${record.serviceRecordItems}" th:if="${sri.serviceItem != null}"
+                    th:class="${stat.odd} ? '' : 'alt'">
+                    <td class="idx" th:text="${stat.count}">1</td>
+                    <td th:text="${sri.serviceItem.itemName}">Item</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(sri.serviceItem.price, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                    <td class="center" th:text="${sri.quantity}">1</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(sri.quantity * sri.serviceItem.price, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(record.serviceRecordItems)}">
+                    <td colspan="5" class="center muted">No items recorded for this service.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="totals">
+            <tr>
+                <td class="muted">Subtotal</td>
+                <td class="num" th:text="${#numbers.formatDecimal(record.grandTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+            </tr>
+            <tr class="grand">
+                <td>Total Due</td>
+                <td class="num" th:text="'INR ' + ${#numbers.formatDecimal(record.grandTotal, 1, 'COMMA', 2, 'POINT')}">INR 0.00</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            Please keep this invoice for your records. For any questions about this service,
+            quote invoice number <strong th:text="${invoiceNumber}">INV</strong> at the service desk.
+        </div>
+    </div>
+</div>
+</body>
+</html>

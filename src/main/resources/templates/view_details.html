@@ -1,195 +1,163 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <title>Customer Vehicle Details</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
-    <style>
-        body {
-            background: #f8f9fa;
-        }
-        .tabs-container {
-            display: flex;
-            height: 100%;
-        }
-        .tab-buttons {
-            min-width: 220px;
-            background-color: #343a40;
-            color: white;
-            padding-top: 20px;
-            border-radius: 8px 0 0 8px;
-        }
-        .tab-buttons button {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            background: transparent;
-            color: white;
-            text-align: left;
-            border-bottom: 1px solid #555;
-        }
-        .tab-buttons button.active,
-        .tab-buttons button:hover {
-            background-color: #495057;
-        }
-        .tab-content {
-            background-color: white;
-            padding: 30px;
-            flex-grow: 1;
-            border-radius: 0 8px 8px 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-        footer {
-            margin-top: 40px;
-            background-color: #343a40;
-            color: white;
-            padding: 20px 0;
-        }
-        .footer-icons i {
-            font-size: 24px;
-            margin-right: 15px;
-            color: white;
-        }
-    </style>
-</head>
-<body>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers & Vehicles')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar('admin', 'customers')}"></aside>
 
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Customer Details</h2>
-    <a href="/admin/dashboard" class="btn btn-secondary mb-3">Back to Dashboard</a>
+<main class="app-main">
+    <header th:replace="~{fragments/layout :: topbar('Customers & Vehicles', 'Add customers, register vehicles and keep details up to date')}"></header>
 
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div class="app-content">
+        <th:block th:replace="~{fragments/layout :: flash}"></th:block>
 
-    <div class="tabs-container shadow-lg rounded overflow-hidden">
-        <div class="tab-buttons">
-            <button class="tab-link active" onclick="openTab(event, 'customers')">Customers</button>
-            <button class="tab-link" onclick="openTab(event, 'view')">View Details</button>
-            <button class="tab-link" onclick="openTab(event, 'addCustomer')">Add Customer</button>
-            <button class="tab-link" onclick="openTab(event, 'add')">Add Vehicle Details</button>
-            <button class="tab-link" onclick="openTab(event, 'update')">Update Vehicle Details</button>
-        </div>
-
-        <div class="tab-content" id="customers">
-            <h4>All Customers</h4>
-            <table class="table table-bordered">
-                <thead><tr><th>Customer ID</th><th>Name</th><th>Email</th><th></th></tr></thead>
-                <tbody>
-                <tr th:each="c : ${customers}">
-                    <td th:text="${c.id}"></td>
-                    <td th:text="${c.name}"></td>
-                    <td th:text="${c.email}"></td>
-                    <td><a th:href="@{/customer/vehicles(id=${c.id})}" class="btn btn-sm btn-dark">Vehicles</a></td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(customers)}">
-                    <td colspan="4" class="text-center">No customers yet. Use "Add Customer" to create one.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="tab-content d-none" id="view">
-            <h4>View Vehicle Details</h4>
-            <form method="get" th:action="@{/customer/vehicles}">
-                <div class="mb-3">
-                    <label for="id" class="form-label">Customer ID</label>
-                    <input type="number" class="form-control" id="id" name="id" required />
+        <div class="row g-4">
+            <!-- Tab menu -->
+            <div class="col-lg-3">
+                <div class="panel p-2">
+                    <div class="nav flex-column side-tabs" role="tablist">
+                        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#customers" type="button" role="tab"><i class="bi bi-people"></i>Customers</button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#view" type="button" role="tab"><i class="bi bi-search"></i>View Vehicles</button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#addCustomer" type="button" role="tab"><i class="bi bi-person-plus"></i>Add Customer</button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#add" type="button" role="tab"><i class="bi bi-car-front"></i>Add Vehicle</button>
+                        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#update" type="button" role="tab"><i class="bi bi-pencil-square"></i>Update Vehicle</button>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-dark">View Vehicles</button>
-            </form>
-        </div>
-
-        <div class="tab-content d-none" id="addCustomer">
-            <h4>Add Customer</h4>
-            <form method="post" th:action="@{/customer/add}">
-                <div class="mb-3">
-                    <label for="custName" class="form-label">Name</label>
-                    <input type="text" class="form-control" id="custName" name="name" required>
-                </div>
-                <div class="mb-3">
-                    <label for="custEmail" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="custEmail" name="email">
-                </div>
-                <button type="submit" class="btn btn-success">Add Customer</button>
-            </form>
-        </div>
-
-        <div class="tab-content d-none" id="add">
-            <h4>Add Vehicle Details</h4>
-            <form method="post" th:action="@{/customer/addvehicle}">
-                <div class="mb-3">
-                    <label for="make" class="form-label">Make</label>
-                    <input type="text" class="form-control" id="make" name="make" required>
-                </div>
-                <div class="mb-3">
-                    <label for="model" class="form-label">Model</label>
-                    <input type="text" class="form-control" id="model" name="model" required>
-                </div>
-                <div class="mb-3">
-                    <label for="reg" class="form-label">Registration Number</label>
-                    <input type="text" class="form-control" id="reg" name="registrationNumber" required>
-                </div>
-                <div class="mb-3">
-                    <label for="custIdAdd" class="form-label">Customer ID</label>
-                    <input type="number" class="form-control" id="custIdAdd" name="customerId" required>
-                </div>
-                <button type="submit" class="btn btn-success">Add Vehicle</button>
-            </form>
-        </div>
-
-        <div class="tab-content d-none" id="update">
-            <h4>Update Vehicle Details</h4>
-            <form method="post" th:action="@{/customer/updatevehicle}">
-                <div class="mb-3">
-                    <label for="vehicleId" class="form-label">Vehicle ID</label>
-                    <input type="number" class="form-control" id="vehicleId" name="id" required>
-                </div>
-                <div class="mb-3">
-                    <label for="makeUpd" class="form-label">Make</label>
-                    <input type="text" class="form-control" id="makeUpd" name="make" required>
-                </div>
-                <div class="mb-3">
-                    <label for="modelUpd" class="form-label">Model</label>
-                    <input type="text" class="form-control" id="modelUpd" name="model" required>
-                </div>
-                <div class="mb-3">
-                    <label for="regUpd" class="form-label">Registration Number</label>
-                    <input type="text" class="form-control" id="regUpd" name="registrationNumber" required>
-                </div>
-                <button type="submit" class="btn btn-warning">Update Vehicle</button>
-            </form>
-        </div>
-    </div>
-</div>
-
-<footer class="mt-5 text-center">
-    <div class="container">
-        <div class="row">
-            <div class="col-md-6">
-                <p>Navigation Links</p>
-                <a href="/admin/dashboard" class="text-light">Dashboard</a> |
-                <a href="/index" class="text-light">Home</a>
             </div>
-            <div class="col-md-6 footer-icons">
-                <p>Connect with us</p>
-                <a href="#"><i class="bi bi-facebook"></i></a>
-                <a href="#"><i class="bi bi-twitter-x"></i></a>
-                <a href="#"><i class="bi bi-instagram"></i></a>
+
+            <div class="col-lg-9">
+                <div class="tab-content">
+                    <!-- Customers -->
+                    <div class="tab-pane fade show active" id="customers" role="tabpanel">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title"><i class="bi bi-people"></i>All customers
+                                    <span class="count-chip" th:text="${#lists.size(customers)}">0</span></h2>
+                                <div class="input-group" style="max-width: 260px;">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="search" class="form-control" placeholder="Search customers..." data-filter-table="#customerTable"/>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-modern" id="customerTable">
+                                    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th class="text-end"></th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="c : ${customers}">
+                                        <td class="cell-id" th:text="${c.id}"></td>
+                                        <td class="cell-strong" th:text="${c.name}"></td>
+                                        <td th:text="${c.email}"></td>
+                                        <td class="text-end">
+                                            <a th:href="@{/customer/vehicles(id=${c.id})}" class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-car-front me-1"></i>Vehicles</a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(customers)}">
+                                        <td colspan="4" class="empty-state"><i class="bi bi-people"></i>No customers yet. Use "Add Customer" to create one.</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- View vehicles -->
+                    <div class="tab-pane fade" id="view" role="tabpanel">
+                        <div class="panel" style="max-width: 560px;">
+                            <div class="panel-header"><h2 class="panel-title"><i class="bi bi-search"></i>View a customer's vehicles</h2></div>
+                            <form method="get" th:action="@{/customer/vehicles}" class="panel-body">
+                                <div class="mb-4">
+                                    <label for="id" class="form-label">Customer</label>
+                                    <select class="form-select" id="id" name="id" required>
+                                        <option value="" disabled selected>Choose a customer</option>
+                                        <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name} + ' (ID ' + ${c.id} + ')'">Name</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-right me-1"></i>View Vehicles</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Add customer -->
+                    <div class="tab-pane fade" id="addCustomer" role="tabpanel">
+                        <div class="panel" style="max-width: 560px;">
+                            <div class="panel-header"><h2 class="panel-title"><i class="bi bi-person-plus"></i>Add a customer</h2></div>
+                            <form method="post" th:action="@{/customer/add}" class="panel-body">
+                                <div class="mb-3">
+                                    <label for="custName" class="form-label">Name</label>
+                                    <input type="text" class="form-control" id="custName" name="name" placeholder="Full name" required/>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="custEmail" class="form-label">Email <span class="text-muted fw-normal">(optional)</span></label>
+                                    <input type="email" class="form-control" id="custEmail" name="email" placeholder="name@example.com"/>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Customer</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Add vehicle -->
+                    <div class="tab-pane fade" id="add" role="tabpanel">
+                        <div class="panel" style="max-width: 640px;">
+                            <div class="panel-header"><h2 class="panel-title"><i class="bi bi-car-front"></i>Register a vehicle</h2></div>
+                            <form method="post" th:action="@{/customer/addvehicle}" class="panel-body">
+                                <div class="mb-3">
+                                    <label for="custIdAdd" class="form-label">Owner</label>
+                                    <select class="form-select" id="custIdAdd" name="customerId" required>
+                                        <option value="" disabled selected>Choose a customer</option>
+                                        <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name} + ' (ID ' + ${c.id} + ')'">Name</option>
+                                    </select>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label for="make" class="form-label">Make</label>
+                                        <input type="text" class="form-control" id="make" name="make" placeholder="e.g. Honda" required/>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="model" class="form-label">Model</label>
+                                        <input type="text" class="form-control" id="model" name="model" placeholder="e.g. City" required/>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="reg" class="form-label">Registration number</label>
+                                    <input type="text" class="form-control" id="reg" name="registrationNumber" placeholder="e.g. KA01AB1234" required/>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Vehicle</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Update vehicle -->
+                    <div class="tab-pane fade" id="update" role="tabpanel">
+                        <div class="panel" style="max-width: 640px;">
+                            <div class="panel-header"><h2 class="panel-title"><i class="bi bi-pencil-square"></i>Update vehicle details</h2></div>
+                            <form method="post" th:action="@{/customer/updatevehicle}" class="panel-body">
+                                <div class="mb-3">
+                                    <label for="vehicleId" class="form-label">Vehicle ID</label>
+                                    <input type="number" class="form-control" id="vehicleId" name="id" placeholder="Shown on the customer's vehicle list" required/>
+                                </div>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-sm-6">
+                                        <label for="makeUpd" class="form-label">Make</label>
+                                        <input type="text" class="form-control" id="makeUpd" name="make" required/>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label for="modelUpd" class="form-label">Model</label>
+                                        <input type="text" class="form-control" id="modelUpd" name="model" required/>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="regUpd" class="form-label">Registration number</label>
+                                    <input type="text" class="form-control" id="regUpd" name="registrationNumber" required/>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Update Vehicle</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <p class="mt-3 mb-0">© 2025 Prime Auto. All rights reserved.</p>
     </div>
-</footer>
-
-<script>
-    function openTab(evt, tabId) {
-        document.querySelectorAll(".tab-content").forEach(el => el.classList.add("d-none"));
-        document.getElementById(tabId).classList.remove("d-none");
-
-        document.querySelectorAll(".tab-link").forEach(btn => btn.classList.remove("active"));
-        evt.currentTarget.classList.add("active");
-    }
-</script>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:replace="~{fragments/layout :: tableFilter}"></script>
 </body>
 </html>

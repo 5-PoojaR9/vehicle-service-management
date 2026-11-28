@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +38,17 @@ public class ServiceRecordService {
 
     public List<ServiceRecord> getRecordsByStatus(String... statuses) {
         return serviceRecordRepository.findByStatusIn(List.of(statuses));
+    }
+
+    /** The most recent service record of each vehicle, keyed by vehicle id. */
+    public Map<Integer, ServiceRecord> getLatestRecordPerVehicle() {
+        Map<Integer, ServiceRecord> latest = new HashMap<>();
+        for (ServiceRecord record : serviceRecordRepository.findAll()) {
+            if (record.getVehicle() == null) continue;
+            latest.merge(record.getVehicle().getId(), record,
+                    (a, b) -> a.getId() > b.getId() ? a : b);
+        }
+        return latest;
     }
 
     public ServiceRecord getRecordById(int id) {

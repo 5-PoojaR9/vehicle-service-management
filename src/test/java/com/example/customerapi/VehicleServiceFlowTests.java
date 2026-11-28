@@ -158,6 +158,11 @@ class VehicleServiceFlowTests {
         ServiceItem oil = makeItem("Oil change", 500);
         ServiceItem filter = makeItem("Air filter", 250);
 
+        // Before any booking the schedule page offers to schedule it
+        mvc.perform(get("/admin/schedule").with(admin()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Not scheduled")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Schedule Service")));
+
         // Admin schedules
         mvc.perform(post("/admin/schedule").with(csrf()).with(admin())
                         .param("vehicleId", String.valueOf(v.getId()))
@@ -165,6 +170,9 @@ class VehicleServiceFlowTests {
                 .andExpect(redirectedUrl("/admin/schedule"));
         ServiceRecord r = recordRepo.findAll().get(0);
         assertThat(r.getVehicle().getId()).isEqualTo(v.getId());
+        mvc.perform(get("/admin/schedule").with(admin()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Scheduled for 01 Dec 2026")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Already scheduled")));
 
         // Admin edits the date: vehicle must stay linked
         mvc.perform(post("/admin/updaterecord").with(csrf()).with(admin())
@@ -186,6 +194,19 @@ class VehicleServiceFlowTests {
                         .param("qty__" + oil.getId(), "2").param("qty__" + filter.getId(), "1"))
                 .andExpect(flash().attribute("success", "Service completed!"));
 
+        // The finished job moves from My Jobs to the Invoices page
+        mvc.perform(get("/advisor/dashboard").with(advisor()))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("KA01AB1234"))));
+        mvc.perform(get("/advisor/invoices").with(advisor()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("KA01AB1234")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(String.format("INV-%06d", r.getId()))));
+
+        // Once the advisor is done, the schedule page says so
+        mvc.perform(get("/admin/schedule").with(admin()))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Service completed")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Schedule Again")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Already scheduled"))));
+
         // Completing again must not add items twice
         mvc.perform(post("/advisor/complete").with(csrf()).with(advisor())
                         .param("recordId", String.valueOf(r.getId()))
@@ -194,12 +215,19 @@ class VehicleServiceFlowTests {
         assertThat(recordItemRepo.count()).isEqualTo(2);
 
         // Both invoices work and show the right total (2*500 + 250 = 1250)
-        mvc.perform(get("/advisor/invoice/" + r.getId()).with(advisor()))
+        byte[] pdf = mvc.perform(get("/advisor/invoice/" + r.getId()).with(advisor()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("1250.00")));
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(header().string("Content-Disposition",
+                        org.hamcrest.Matchers.containsString(String.format("INV-%06d.pdf", r.getId()))))
+                .andReturn().getResponse().getContentAsByteArray();
+        try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.pdmodel.PDDocument.load(pdf)) {
+            String text = new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
+            assertThat(text).contains("INVOICE", "Honda City", "INR 1,250.00");
+        }
         mvc.perform(get("/admin/invoice/" + r.getId()).with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("1250.00")));
+                .andExpect(content().contentType(MediaType.APPLICATION_PDF));
 
         // Can't dispatch before payment
         mvc.perform(post("/admin/dispatch/" + r.getId()).with(csrf()).with(admin()))
@@ -229,7 +257,7 @@ class VehicleServiceFlowTests {
         mvc.perform(get("/admin/schedule/999").with(admin())).andExpect(redirectedUrl("/admin/schedule"));
         mvc.perform(get("/admin/invoice/999").with(admin())).andExpect(redirectedUrl("/admin/completed"));
         mvc.perform(post("/admin/payment/999").with(csrf()).with(admin())).andExpect(redirectedUrl("/admin/completed"));
-        mvc.perform(get("/advisor/invoice/999").with(advisor())).andExpect(redirectedUrl("/advisor/dashboard"));
+        mvc.perform(get("/advisor/invoice/999").with(advisor())).andExpect(redirectedUrl("/advisor/invoices"));
         mvc.perform(get("/advisor/additems/999").with(advisor())).andExpect(redirectedUrl("/advisor/dashboard"));
     }
 
@@ -241,6 +269,7 @@ class VehicleServiceFlowTests {
             mvc.perform(get(url).with(admin())).andExpect(status().isOk());
         }
         mvc.perform(get("/advisor/dashboard").with(advisor())).andExpect(status().isOk());
+        mvc.perform(get("/advisor/invoices").with(advisor())).andExpect(status().isOk());
     }
 
     @Test

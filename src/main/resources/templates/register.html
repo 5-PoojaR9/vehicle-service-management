@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>User Registration</title>
@@ -53,7 +53,8 @@
             <div class="col-md-6">
                 <div class="card p-4 shadow-lg">
                     <h3 class="card-title text-center mb-4">Create an Account</h3>
-                    <form action="/register" method="post" th:object="${user}" id="registerForm" novalidate>
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                    <form th:action="@{/register}" method="post" th:object="${user}" id="registerForm" novalidate>
                         <div class="mb-3">
                             <label for="username" class="form-label">Username</label>
                             <input type="text" th:field="*{username}" class="form-control" id="username" placeholder="Enter username" required minlength="3">

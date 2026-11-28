@@ -42,8 +42,8 @@
     <div>
         <p><strong>Invoice ID:</strong> <span th:text="${record.id}"></span></p>
         <p><strong>Date:</strong> <span th:text="${record.serviceDate}"></span></p>
-        <p><strong>Customer:</strong> <span th:text="${record.vehicle.customer.name}"></span></p>
-        <p><strong>Vehicle:</strong> <span th:text="${record.vehicle.registrationNumber}"></span></p>
+        <p><strong>Customer:</strong> <span th:text="${record.vehicle?.customer?.name}"></span></p>
+        <p><strong>Vehicle:</strong> <span th:text="${record.vehicle?.registrationNumber}"></span></p>
     </div>
 
     <hr/>
@@ -69,7 +69,7 @@
         <tr>
             <td colspan="3" class="text-end"><strong>Grand Total:</strong></td>
             
-<td th:text="${grandTotal}"></td>
+<td th:text="${#numbers.formatDecimal(grandTotal, 1, 2)}"></td>
         </tr>
         </tfoot>
     </table>

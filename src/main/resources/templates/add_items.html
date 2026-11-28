@@ -56,6 +56,8 @@
 <div class="container py-5">
     <div class="card p-4">
         <h3 class="mb-4">Add Service Items to Record ID: <span th:text="${record.id}"></span></h3>
+        <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
+        <p th:if="${#lists.isEmpty(allItems)}" class="alert alert-warning">No service items exist yet. Ask an admin to add them under "Service Items".</p>
 
         <form th:action="@{/advisor/complete}" method="post">
             <input type="hidden" name="recordId" th:value="${record.id}"/>

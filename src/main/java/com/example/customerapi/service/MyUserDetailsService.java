@@ -18,12 +18,13 @@ public class MyUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepo.findByUsername(username);
-        if (user == null) throw new UsernameNotFoundException("User not found");
+        if (user == null || user.getRole() == null) throw new UsernameNotFoundException("User not found");
 
+        // Roles are compared in upper case ("ADMIN" / "ADVISOR") so "admin" saved earlier still works
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
                 user.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole()))
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().trim().toUpperCase()))
         );
     }
 }

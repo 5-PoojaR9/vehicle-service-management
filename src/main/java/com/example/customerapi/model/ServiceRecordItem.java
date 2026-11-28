@@ -1,5 +1,6 @@
 package com.example.customerapi.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -9,12 +10,14 @@ public class ServiceRecordItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    // Ignored in JSON so record -> items -> record doesn't loop forever
+    @JsonIgnore
     @ManyToOne
-    @JoinColumn(name= "service_record_id")
+    @JoinColumn(name = "service_record_id")
     private ServiceRecord serviceRecord;
 
     @ManyToOne
-    @JoinColumn(name="service_item_id")
+    @JoinColumn(name = "service_item_id")
     private ServiceItem serviceItem;
 
     private int quantity;

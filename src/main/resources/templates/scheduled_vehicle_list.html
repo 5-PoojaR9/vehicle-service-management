@@ -11,6 +11,7 @@
     <h2>Available Vehicles for Servicing</h2>
     <a href="/admin/dashboard" class="btn btn-secondary mt-3" style="margin-bottom: 20px">Back to Dashboard</a>
     <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+<p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
 
     <table class="table table-bordered">
         <thead>

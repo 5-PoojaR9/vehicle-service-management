@@ -8,16 +8,15 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
-   
+
+    @Column(unique = true)
     private String username;
     private String password;
     private String email;
     private String role;  // "ADMIN" or "ADVISOR"
-    
 
-@Version
-private int version;
-
+    @Version
+    private int version;
 
     // Getters and Setters
     public int getId() { return id; }
@@ -31,8 +30,7 @@ private int version;
 
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
-    
-    public String getemail() { return email; }
-    public void setemail(String email) { this.email = email; }
-}
 
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+}

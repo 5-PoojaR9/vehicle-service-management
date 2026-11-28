@@ -10,18 +10,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
+/** JSON API for customers (admin login required). */
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
 
     @Autowired
     private CustomerService customerService;
-    
+
     @Autowired
     private CustomerRepository customerRepository;
-    
+
     @Autowired
     private VehicleRepository vehicleRepository;
 
@@ -31,36 +31,42 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public Customer getCustomerById(@PathVariable int id) {
-        return customerService.getCustomerById(id);
+    public ResponseEntity<Customer> getCustomerById(@PathVariable int id) {
+        Customer customer = customerService.getCustomerById(id);
+        return customer == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(customer);
     }
 
-//    @PostMapping
-//    public Customer addCustomer(@RequestBody Customer customer) {
-//        return customerService.addCustomer(customer);
-//    }
-    
-    @PostMapping("/addvehicles")
-    public ResponseEntity<Vehicle> createVehicle(@RequestBody Vehicle vehicle) {
-        Optional<Customer> customerOptional = customerRepository.findById(vehicle.getCustomer().getId());
-        if (!customerOptional.isPresent()) {
+    @PostMapping
+    public ResponseEntity<Customer> addCustomer(@RequestBody Customer customer) {
+        if (customer.getName() == null || customer.getName().isBlank()) {
             return ResponseEntity.badRequest().build();
         }
+        customer.setId(0);
+        return ResponseEntity.ok(customerService.addCustomer(customer));
+    }
 
-        Customer customer = customerOptional.get();
+    @PostMapping("/addvehicles")
+    public ResponseEntity<Vehicle> createVehicle(@RequestBody Vehicle vehicle) {
+        if (vehicle.getCustomer() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        Customer customer = customerRepository.findById(vehicle.getCustomer().getId()).orElse(null);
+        if (customer == null) {
+            return ResponseEntity.badRequest().build();
+        }
+        vehicle.setId(0);
         vehicle.setCustomer(customer);
-        Vehicle savedVehicle = vehicleRepository.save(vehicle);
-        return ResponseEntity.ok(savedVehicle);
+        return ResponseEntity.ok(vehicleRepository.save(vehicle));
     }
 
     @PutMapping("/{id}")
-    public Customer updateCustomer(@PathVariable int id, @RequestBody Customer customer) {
-    	customer.setId(id);
-    	return customerService.updateCustomer(customer);
+    public ResponseEntity<Customer> updateCustomer(@PathVariable int id, @RequestBody Customer changes) {
+        Customer existing = customerService.getCustomerById(id);
+        if (existing == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (changes.getName() != null) existing.setName(changes.getName());
+        if (changes.getEmail() != null) existing.setEmail(changes.getEmail());
+        return ResponseEntity.ok(customerService.updateCustomer(existing));
     }
-
-//    @DeleteMapping("/{id}")
-//    public void deleteCustomer(@PathVariable int id) {
-//        customerService.deleteCustomer(id);
-//    }
 }

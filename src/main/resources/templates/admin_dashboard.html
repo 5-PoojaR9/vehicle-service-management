@@ -45,12 +45,26 @@
         <h2>Admin Dashboard</h2>
         <p>Welcome, Admin! Manage everything from here.</p>
         <div style="position: absolute; top: 20px; right: 30px;">
-    <button class="btn btn-danger btn-sm" onclick="confirmLogout()">Logout</button>
+    <form th:action="@{/logout}" method="post" onsubmit="return confirm('Are you sure you want to logout?');">
+        <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+    </form>
     </div>
     </div>
 
    <div class="container mt-4">
-        <div class="row g-4"> 
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-black bg-black-1 p-3">
+                    <h5 class="card-title">Customers &amp; Vehicles</h5>
+                    <a href="/view_details" class="btn btn-light btn-sm">Manage</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-black bg-black-3 p-3">
+                    <h5 class="card-title">Service Items</h5>
+                    <a href="/admin/items" class="btn btn-light btn-sm">Manage Items</a>
+                </div>
+            </div>
             <div class="col-md-4">
                 <div class="card text-black bg-black-1 p-3">
                     <h5 class="card-title">List Of Vehicles</h5>
@@ -80,13 +94,5 @@
             
         </div>
     </div>
-    <script>
-    function confirmLogout() {
-        if (confirm("Are you sure you want to logout?")) {
-            window.location.href = "/logout"; // Spring Security logout endpoint
-        }
-    }
-</script>
-    
 </body>
 </html>

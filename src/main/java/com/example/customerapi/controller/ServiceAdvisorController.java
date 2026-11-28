@@ -1,9 +1,8 @@
 package com.example.customerapi.controller;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.example.customerapi.model.ServiceItem;
 import com.example.customerapi.model.ServiceRecord;
 import com.example.customerapi.service.ServiceItemService;
 import com.example.customerapi.service.ServiceRecordService;
@@ -32,102 +30,65 @@ public class ServiceAdvisorController {
     @Autowired
     private ServiceItemService itemService;
 
-    // Show scheduled records
     @GetMapping("/dashboard")
     public String viewScheduledRecords(Model model) {
-        List<ServiceRecord> records = serviceRecordService.getAllRecords()
-                .stream()
-                .filter(record -> "Scheduled".equalsIgnoreCase(record.getStatus()))
-                .collect(Collectors.toList());
-        model.addAttribute("records", records);
+        model.addAttribute("records", serviceRecordService.getRecordsByStatus(
+                ServiceRecord.SCHEDULED, ServiceRecord.IN_PROGRESS));
+        model.addAttribute("completedRecords", serviceRecordService.getRecordsByStatus(
+                ServiceRecord.COMPLETED, ServiceRecord.PAID, ServiceRecord.DISPATCHED));
         return "advisor_dashboard";
     }
 
-    // Add items to record
     @GetMapping("/additems/{id}")
-    public String showAddItemsForm(@PathVariable int id, Model model) {
+    public String showAddItemsForm(@PathVariable int id, Model model, RedirectAttributes redirectAttributes) {
         ServiceRecord record = serviceRecordService.getRecordById(id);
-        List<ServiceItem> allItems = itemService.getAllItems();
-
+        if (record == null || !ServiceRecordService.isOpen(record.getStatus())) {
+            redirectAttributes.addFlashAttribute("error", "This service record is not open for work.");
+            return "redirect:/advisor/dashboard";
+        }
         model.addAttribute("record", record);
-        model.addAttribute("allItems", allItems);
+        model.addAttribute("allItems", itemService.getAllItems());
         return "add_items";
     }
-    
-//    @GetMapping("/invoice/{recordId}")
-//    public String printInvoice(@PathVariable int recordId, Model model, RedirectAttributes redirectAttributes) {
-//    ServiceRecord record = serviceRecordService.getRecordById(recordId);
-//
-//if (record == null || !"Completed".equalsIgnoreCase(record.getStatus())) {
-// redirectAttributes.addFlashAttribute("error", "Invoice available only for completed records.");
-//    return "redirect:/advisor/dashboard";
-//}
-//
-//   model.addAttribute("record", record);
-// // model.addAttribute("customer", record.getCustomer());
-//   model.addAttribute("vehicle", record.getVehicle());
-//   // model.addAttribute("items", record.getServiceRecordItems()); // assuming mapped relationship
-//   return "invoice"; // You'll create invoice.html
-//    }
-    
+
     @GetMapping("/invoice/{recordId}")
     public String printInvoice(@PathVariable int recordId, Model model, RedirectAttributes redirectAttributes) {
-    ServiceRecord record = serviceRecordService.getRecordById(recordId);
-
-     if (record == null || !"Completed".equalsIgnoreCase(record.getStatus())) {
-     redirectAttributes.addFlashAttribute("error", "Invoice available only for completed records.");
-     return "redirect:/advisor/dashboard";
+        ServiceRecord record = serviceRecordService.getRecordById(recordId);
+        if (record == null || ServiceRecordService.isOpen(record.getStatus())) {
+            redirectAttributes.addFlashAttribute("error", "Invoice available only for completed records.");
+            return "redirect:/advisor/dashboard";
+        }
+        model.addAttribute("record", record);
+        return "invoice";
     }
 
-// Debug: Print items
-    if (record.getServiceRecordItems() != null) {
-    System.out.println("Items:");
-    record.getServiceRecordItems().forEach(item ->
-   System.out.println(item.getServiceItem().getItemName() + " - Qty: " + item.getQuantity()));
-  } else {
-  System.out.println("No service record items found.");
-   }
-
-   model.addAttribute("record", record);
-   return "invoice";
-    }
-
-
-     //Submit completed service with selected items
-//    @PostMapping("/complete")
-//    public String completeService(@RequestParam int recordId,
-//                                  @RequestParam List<Integer> itemIds,
-// RedirectAttributes redirectAttributes) {
-//
-//        serviceRecordService.addItemsAndComplete(recordId, itemIds);
-//        redirectAttributes.addFlashAttribute("success", "Service completed!");
-//        return "redirect:/advisor/dashboard";
-//    }
-    
-    
     @PostMapping("/complete")
     public String completeService(@RequestParam int recordId,
-                                  @RequestParam List<Integer> itemIds,
+                                  @RequestParam(required = false) List<Integer> itemIds,
                                   HttpServletRequest request,
                                   RedirectAttributes redirectAttributes) {
+        if (itemIds == null || itemIds.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "Please select at least one item.");
+            return "redirect:/advisor/additems/" + recordId;
+        }
 
-        Map<Integer, Integer> itemIdToQtyMap = new HashMap<>();
-
+        Map<Integer, Integer> itemIdToQtyMap = new LinkedHashMap<>();
         for (Integer itemId : itemIds) {
-            String qtyParam = "qty__" + itemId;
-            String qtyValue = request.getParameter(qtyParam);
-            int quantity = 1; // default
+            int quantity = 1;
             try {
-                quantity = Integer.parseInt(qtyValue);
+                quantity = Math.max(1, Integer.parseInt(request.getParameter("qty__" + itemId)));
             } catch (NumberFormatException e) {
-                // handle invalid input gracefully, e.g., default remains 1
+                // missing or invalid number: keep 1
             }
             itemIdToQtyMap.put(itemId, quantity);
         }
 
-        serviceRecordService.addItemsAndComplete(recordId, itemIdToQtyMap);
+        String error = serviceRecordService.addItemsAndComplete(recordId, itemIdToQtyMap);
+        if (error != null) {
+            redirectAttributes.addFlashAttribute("error", error);
+            return "redirect:/advisor/dashboard";
+        }
         redirectAttributes.addFlashAttribute("success", "Service completed!");
         return "redirect:/advisor/dashboard";
     }
-
 }

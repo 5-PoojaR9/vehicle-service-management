@@ -3,7 +3,7 @@
 <head>
     <title>Customer Vehicle Details</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="icon" type="image/x-icon" href="/assest/favicon.ico"/>
     <style>
         body {
@@ -57,52 +57,82 @@
 
 <div class="container mt-5">
     <h2 class="text-center mb-4">Customer Details</h2>
+    <a href="/admin/dashboard" class="btn btn-secondary mb-3">Back to Dashboard</a>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
     <div class="tabs-container shadow-lg rounded overflow-hidden">
         <div class="tab-buttons">
-            <button class="tab-link active" onclick="openTab('view')">View Details</button>
-            <button class="tab-link" onclick="openTab('add')">Add Vehicle Details</button>
-            <button class="tab-link" onclick="openTab('update')">Update Vehicle Details</button>
+            <button class="tab-link active" onclick="openTab(event, 'customers')">Customers</button>
+            <button class="tab-link" onclick="openTab(event, 'view')">View Details</button>
+            <button class="tab-link" onclick="openTab(event, 'addCustomer')">Add Customer</button>
+            <button class="tab-link" onclick="openTab(event, 'add')">Add Vehicle Details</button>
+            <button class="tab-link" onclick="openTab(event, 'update')">Update Vehicle Details</button>
         </div>
 
-        <div class="tab-content" id="view">
+        <div class="tab-content" id="customers">
+            <h4>All Customers</h4>
+            <table class="table table-bordered">
+                <thead><tr><th>Customer ID</th><th>Name</th><th>Email</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td th:text="${c.id}"></td>
+                    <td th:text="${c.name}"></td>
+                    <td th:text="${c.email}"></td>
+                    <td><a th:href="@{/customer/vehicles(id=${c.id})}" class="btn btn-sm btn-dark">Vehicles</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="4" class="text-center">No customers yet. Use "Add Customer" to create one.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tab-content d-none" id="view">
             <h4>View Vehicle Details</h4>
-            <form method="get" action="/customer/vehicles" th:object="${customer}">
+            <form method="get" th:action="@{/customer/vehicles}">
                 <div class="mb-3">
-                    <label for="id">Customer ID:</label>
-                    <input type="number" id="id" name="id" required />
+                    <label for="id" class="form-label">Customer ID</label>
+                    <input type="number" class="form-control" id="id" name="id" required />
                 </div>
+                <button type="submit" class="btn btn-dark">View Vehicles</button>
+            </form>
+        </div>
+
+        <div class="tab-content d-none" id="addCustomer">
+            <h4>Add Customer</h4>
+            <form method="post" th:action="@{/customer/add}">
                 <div class="mb-3">
                     <label for="custName" class="form-label">Name</label>
-                    <input type="text" class="form-control" id="custName" name="name">
+                    <input type="text" class="form-control" id="custName" name="name" required>
                 </div>
                 <div class="mb-3">
                     <label for="custEmail" class="form-label">Email</label>
                     <input type="email" class="form-control" id="custEmail" name="email">
                 </div>
-                <button type="submit" >View Vehicle</button>
+                <button type="submit" class="btn btn-success">Add Customer</button>
             </form>
         </div>
 
         <div class="tab-content d-none" id="add">
             <h4>Add Vehicle Details</h4>
-            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <form method="post" action="/customer/addvehicles">
+            <form method="post" th:action="@{/customer/addvehicle}">
                 <div class="mb-3">
                     <label for="make" class="form-label">Make</label>
-                    <input type="text" class="form-control" name="make" required>
+                    <input type="text" class="form-control" id="make" name="make" required>
                 </div>
                 <div class="mb-3">
                     <label for="model" class="form-label">Model</label>
-                    <input type="text" class="form-control" name="model" required>
+                    <input type="text" class="form-control" id="model" name="model" required>
                 </div>
                 <div class="mb-3">
                     <label for="reg" class="form-label">Registration Number</label>
-                    <input type="text" class="form-control" name="registrationNumber" required>
+                    <input type="text" class="form-control" id="reg" name="registrationNumber" required>
                 </div>
                 <div class="mb-3">
                     <label for="custIdAdd" class="form-label">Customer ID</label>
-                    <input type="number" class="form-control" name="customerId" required>
+                    <input type="number" class="form-control" id="custIdAdd" name="customerId" required>
                 </div>
                 <button type="submit" class="btn btn-success">Add Vehicle</button>
             </form>
@@ -110,22 +140,22 @@
 
         <div class="tab-content d-none" id="update">
             <h4>Update Vehicle Details</h4>
-            <form method="put" action="/api/customers/{id}">
+            <form method="post" th:action="@{/customer/updatevehicle}">
                 <div class="mb-3">
                     <label for="vehicleId" class="form-label">Vehicle ID</label>
-                    <input type="number" class="form-control" name="id" required>
+                    <input type="number" class="form-control" id="vehicleId" name="id" required>
                 </div>
                 <div class="mb-3">
                     <label for="makeUpd" class="form-label">Make</label>
-                    <input type="text" class="form-control" name="make" required>
+                    <input type="text" class="form-control" id="makeUpd" name="make" required>
                 </div>
                 <div class="mb-3">
                     <label for="modelUpd" class="form-label">Model</label>
-                    <input type="text" class="form-control" name="model" required>
+                    <input type="text" class="form-control" id="modelUpd" name="model" required>
                 </div>
                 <div class="mb-3">
                     <label for="regUpd" class="form-label">Registration Number</label>
-                    <input type="text" class="form-control" name="registrationNumber" required>
+                    <input type="text" class="form-control" id="regUpd" name="registrationNumber" required>
                 </div>
                 <button type="submit" class="btn btn-warning">Update Vehicle</button>
             </form>
@@ -138,9 +168,8 @@
         <div class="row">
             <div class="col-md-6">
                 <p>Navigation Links</p>
-                <a href="/index" class="text-light">Home</a> |
-                <a href="/login" class="text-light">Login</a> |
-                <a href="/register" class="text-light">Register</a>
+                <a href="/admin/dashboard" class="text-light">Dashboard</a> |
+                <a href="/index" class="text-light">Home</a>
             </div>
             <div class="col-md-6 footer-icons">
                 <p>Connect with us</p>
@@ -154,16 +183,13 @@
 </footer>
 
 <script>
-    function openTab(tabId) {
+    function openTab(evt, tabId) {
         document.querySelectorAll(".tab-content").forEach(el => el.classList.add("d-none"));
         document.getElementById(tabId).classList.remove("d-none");
 
         document.querySelectorAll(".tab-link").forEach(btn => btn.classList.remove("active"));
-        event.target.classList.add("active");
+        evt.currentTarget.classList.add("active");
     }
 </script>
-
-<!-- Icons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 </body>
 </html>

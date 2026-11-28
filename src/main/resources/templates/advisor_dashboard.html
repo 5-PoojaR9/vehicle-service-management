@@ -60,7 +60,9 @@
         <h2>Advisor Dashboard</h2>
         <p>Welcome, Advisor! Manage everything from here.</p>
         <div style="position: absolute; top: 20px; right: 30px;">
-    <button class="btn btn-danger btn-sm" onclick="confirmLogout()">Logout</button>
+    <form th:action="@{/logout}" method="post" onsubmit="return confirm('Are you sure you want to logout?');">
+        <button type="submit" class="btn btn-danger btn-sm">Logout</button>
+    </form>
     </div>
     </div>
 <div class="container py-5">
@@ -68,12 +70,14 @@
         <h3 class="mb-4">Scheduled Service Records</h3>
 
         <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+        <p th:if="${error}" class="alert alert-danger" th:text="${error}"></p>
 
         <table class="table table-bordered table-hover">
             <thead class="table-light">
             <tr>
                 <th>ID</th>
                 <th>Date</th>
+                <th>Status</th>
                 <th>Vehicle</th>
                 <th>Customer</th>
                 <th>Action</th>
@@ -83,22 +87,38 @@
             <tr th:each="record : ${records}">
                 <td th:text="${record.id}"></td>
                 <td th:text="${record.serviceDate}"></td>
-                <td th:text="${record.vehicle.make} + ' ' + ${record.vehicle.model}"></td>
-                <td th:text="${record.vehicle.customer.name}"></td>
+                <td th:text="${record.status}"></td>
+                <td th:text="${record.vehicle?.make} + ' ' + ${record.vehicle?.model}"></td>
+                <td th:text="${record.vehicle?.customer?.name}"></td>
                 <td>
                     <a th:href="@{/advisor/additems/{id}(id=${record.id})}" class="btn btn-primary btn-sm" style="background-color:rgba(0,0,0,1)">Add Items</a>
                 </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(records)}">
+                <td colspan="6" class="text-center">No services waiting.</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3 class="mb-4 mt-5">Completed Services</h3>
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+            <tr><th>ID</th><th>Date</th><th>Status</th><th>Vehicle</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="record : ${completedRecords}">
+                <td th:text="${record.id}"></td>
+                <td th:text="${record.serviceDate}"></td>
+                <td th:text="${record.status}"></td>
+                <td th:text="${record.vehicle?.registrationNumber}"></td>
+                <td><a th:href="@{/advisor/invoice/{id}(id=${record.id})}" class="btn btn-success btn-sm">Invoice</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(completedRecords)}">
+                <td colspan="5" class="text-center">No completed services yet.</td>
             </tr>
             </tbody>
         </table>
     </div>
 </div>
-<script>
-    function confirmLogout() {
-        if (confirm("Are you sure you want to logout?")) {
-            window.location.href = "/logout"; // Spring Security logout endpoint
-        }
-    }
-</script>
 </body>
 </html>
